@@ -758,7 +758,7 @@ namespace RockWeb.Plugins.com_centralaz.ChurchMetrics
                     }
 
                     // Sort the services by the raw iCal start time
-                    services = services.Distinct().OrderBy( s => s.GetCalenderEvent().DTStart.TimeOfDay ).ToList();
+                    services = services.Distinct().OrderBy( s => s.GetCalendarEvent().DTStart.TimeOfDay ).ToList();
                 }
             }
 
@@ -775,27 +775,29 @@ namespace RockWeb.Plugins.com_centralaz.ChurchMetrics
         {
             var schedules = new List<Schedule>();
 
+            var today = RockDateTime.Today;
+
             foreach ( var schedule in scheduleService.Queryable().AsNoTracking()
                 .Where( s =>
                     s.CategoryId.HasValue &&
                     s.IsActive &&
                     categoryIds.Contains( s.CategoryId.Value ) )
-                .ToList() ) // We ToList() this query so that we can use the NextStartDate property 
+                .ToList() )
             {
-                var nextStartDate = schedule.GetNextStartDateTime( RockDateTime.Now );
-                if (
-                    /* 
-                        * Here we grab schedules if
-                        *  1) Their EffectiveStartDate (First time they occur) is the same as today's date and it's a holiday schedule. This
-                        *      is used for non-reccurring schedules such as holiday schedules.
-                        *  2) Their EffectiveStartDate (First time they occur) is the same as today's date and it's NOT a holiday schedule. This
-                        *      is used for non-reccurring schedules such as one-off events.
-                        *  3) Their NextStartDateTime DayOfWeek matches today's day of week. This is used for reccurring
-                        *      schedules such as weekend schedules or Trek
-                        */
-                    ( isHoliday && schedule.EffectiveStartDate.HasValue && schedule.EffectiveStartDate.Value.Date == RockDateTime.Now.Date ) ||
-                    ( !isHoliday && schedule.EffectiveStartDate.HasValue && schedule.EffectiveStartDate.Value.Date == RockDateTime.Now.Date ) ||
-                    ( !isHoliday && nextStartDate.HasValue && nextStartDate.Value.DayOfWeek == RockDateTime.Now.DayOfWeek ) )
+                /*
+                    * Here we grab schedules if
+                    *  1) Their EffectiveStartDate (First time they occur) is the same as today's date. This
+                    *      is used for non-reccurring schedules such as holiday schedules or one-off events.
+                    *  2) They have an occurrence whose start time falls on today's calendar date. This is used for
+                    *      reccurring schedules such as weekend schedules or Trek. Checking for an occurrence on
+                    *      today's date (rather than the next future occurrence) keeps the schedule available for
+                    *      entry even after today's occurrence has already started/closed.
+                    */
+                bool occursToday =
+                    ( schedule.EffectiveStartDate.HasValue && schedule.EffectiveStartDate.Value.Date == today ) ||
+                    ( !isHoliday && schedule.GetICalOccurrences( today, today.AddDays( 1 ) ).Any() );
+
+                if ( occursToday )
                 {
                     schedules.Add( schedule );
                 }
