@@ -130,14 +130,10 @@ namespace RockWeb.Plugins.com_centralaz.Finance
             FinancialBatch oldBatch = null;
             var changes = new History.HistoryChangeList();
 
-            // 20240613 - Derek Mangrum (code by Nick Airdo)
-            //int? oldBatchId = PageParameter( "batchId" ).AsIntegerOrNull();  //original code commented out
-            //
-            // Patch to fix for hashed BatchIds in the PageParameter 
-            //
+            // Hashed batchId support (Rock.Utility.IdHasher) reverted: that class isn't available
+            // in this Rock version's target framework. Re-add once IdHasher is ported.
             var batchIdOrKey = PageParameter( "batchId" );
-            int? oldBatchId = batchIdOrKey.AsIntegerOrNull() ?? Rock.Utility.IdHasher.Instance.GetId( batchIdOrKey );
-            //
+            int? oldBatchId = batchIdOrKey.AsIntegerOrNull();
             if ( oldBatchId != null )
             {
                 oldBatch = batchService.Get( oldBatchId.Value );
