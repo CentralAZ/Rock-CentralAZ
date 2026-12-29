@@ -107,7 +107,7 @@ namespace com.centralaz.Workflow.Action.CheckIn
 
                         foreach ( var groupType in groupTypes )
                         {
-                            groupType.Labels = new List<CheckInLabel>();
+                            groupType.Labels = new List<Rock.CheckIn.CheckInLabel>();
 
                             var groupTypeLabels = GetLabels( groupType.GroupType, personLabels );
 
@@ -169,7 +169,7 @@ namespace com.centralaz.Workflow.Action.CheckIn
                                         mergeObjects.Add( "GroupMembers", groupMembers );
 
                                         //string debugInfo = mergeObjects.lavaDebugInfo();
-                                        var label = new CheckInLabel( labelCache, mergeObjects, person.Person.Id );
+                                        var label = new Rock.CheckIn.CheckInLabel( labelCache, mergeObjects, person.Person.Id );
                                         label.FileGuid = labelCache.Guid;
                                         label.PrintFrom = checkInState.Kiosk.Device.PrintFrom;
                                         label.PrintTo = checkInState.Kiosk.Device.PrintToOverride;
