@@ -81,7 +81,7 @@ so you don't have to manage hundreds of group/location/schedules." )]
                                 .FirstOrDefault();
 
                             // Now get all child groups of the configured parent group where the person is an active member
-                            var qryGroups = groupService.GetAllDescendents( parentGroup.Id ).Where( g => g.IsActive )
+                            var qryGroups = groupService.GetAllDescendentGroups( parentGroup.Id, true ).Where( g => g.IsActive )
                                 .Where( g => g.Members.Any( gm => gm.PersonId == person.Person.Id && gm.GroupMemberStatus == GroupMemberStatus.Active ) )
                                 .OrderBy( g => g.Name );
 

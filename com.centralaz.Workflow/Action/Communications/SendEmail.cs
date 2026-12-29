@@ -85,7 +85,7 @@ namespace com.centralaz.Workflow.Action.Communications
             Guid? fromGuid = fromValue.AsGuidOrNull();
             if ( fromGuid.HasValue )
             {
-                var attribute = AttributeCache.Read( fromGuid.Value, rockContext );
+                var attribute = AttributeCache.Get( fromGuid.Value, rockContext );
                 if ( attribute != null )
                 {
                     string fromAttributeValue = action.GetWorklowAttributeValue( fromGuid.Value );
@@ -122,7 +122,7 @@ namespace com.centralaz.Workflow.Action.Communications
             Guid? guid = to.AsGuidOrNull();
             if ( guid.HasValue )
             {
-                var attribute = AttributeCache.Read( guid.Value, rockContext );
+                var attribute = AttributeCache.Get( guid.Value, rockContext );
                 if ( attribute != null )
                 {
                     string toValue = action.GetWorklowAttributeValue( guid.Value );
@@ -262,7 +262,7 @@ namespace com.centralaz.Workflow.Action.Communications
             emailMessage.FromName = fromName;
             emailMessage.Subject = subject;
             emailMessage.Message = body;
-            emailMessage.EnabledLavaCommands = GlobalAttributesCache.Read().GetValue( "DefaultEnabledLavaCommands" );
+            emailMessage.EnabledLavaCommands = GlobalAttributesCache.Get().GetValue( "DefaultEnabledLavaCommands" );
 
             foreach (BinaryFile b in attachments)
             {
